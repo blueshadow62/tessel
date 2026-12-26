@@ -8,6 +8,15 @@ export interface CommandEntry {
   after: Project;
 }
 
+export type NewChange = Omit<Change, "id" | "createdAt">;
+
+export function appendChange(p: Project, change: NewChange): Change {
+  const id = p.changes.reduce((m, c) => Math.max(m, c.id), 0) + 1;
+  const created = { ...change, id, createdAt: new Date().toISOString() };
+  p.changes.push(created);
+  return created;
+}
+
 /**
  * Central state manager with immutable snapshot Undo/Redo (single Ctrl+Z unit for
  * swaps, AI actions, auto-schedule, and weekly changes) + revision tracking.
@@ -78,12 +87,10 @@ export class AppState {
     });
   }
 
-  addChange(change: Omit<Change, "id" | "createdAt">): Change {
+  addChange(change: NewChange): Change {
     let created!: Change;
     this.commit(`change:${change.type}`, (p) => {
-      const nextId = p.changes.reduce((m, c) => Math.max(m, c.id), 0) + 1;
-      created = { ...change, id: nextId, createdAt: new Date().toISOString() };
-      p.changes.push(created);
+      created = appendChange(p, change);
     });
     return created;
   }

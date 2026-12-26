@@ -17,11 +17,16 @@ export interface AiProviderConfig {
 export interface AiSettings {
   activeProvider: AiProviderId;
   providers: Record<AiProviderId, AiProviderConfig>;
+  /** Runtime only: whether each provider's CLI was found or passed the connection test. */
+  connected: Record<AiProviderId, boolean>;
 }
+
+const STORAGE_KEY = "tessel.ai";
 
 export function defaultAiSettings(): AiSettings {
   return {
     activeProvider: "claude",
+    connected: { claude: false, codex: false, gemini: false },
     providers: {
       claude: {
         id: "claude",
@@ -55,6 +60,37 @@ export function defaultAiSettings(): AiSettings {
       },
     },
   };
+}
+
+export function isAiProviderReady({ providers, connected }: AiSettings, id: AiProviderId): boolean {
+  return providers[id].mode === "api" ? providers[id].apiKey.trim().length > 0 : connected[id];
+}
+
+/** Persist everything except API keys and runtime connection state. */
+export function saveAiSettings({ activeProvider, providers }: AiSettings): void {
+  const saved = Object.values(providers).map(({ id, mode, cliCommand, apiModel }) => ({ id, mode, cliCommand, apiModel }));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ activeProvider, providers: saved }));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+export function loadAiSettings(): AiSettings {
+  const settings = defaultAiSettings();
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
+    if (Object.hasOwn(settings.providers, saved.activeProvider)) settings.activeProvider = saved.activeProvider;
+    for (const cfg of Object.values(settings.providers)) {
+      const s = saved.providers?.find((x: AiProviderConfig) => x.id === cfg.id);
+      if (s?.mode === "cli" || s?.mode === "api") cfg.mode = s.mode;
+      if (typeof s?.cliCommand === "string" && s.cliCommand.trim()) cfg.cliCommand = s.cliCommand;
+      if (typeof s?.apiModel === "string" && s.apiModel.trim()) cfg.apiModel = s.apiModel;
+    }
+  } catch {
+    // unreadable or broken storage: keep what was read so far, defaults for the rest
+  }
+  return settings;
 }
 
 export async function detectCliInstalled(provider: AiProviderConfig): Promise<{ installed: boolean; detail: string }> {

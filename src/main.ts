@@ -1,7 +1,7 @@
 import "./tokens.css";
 import "./style.css";
 import type { ID, ISODate, Project } from "./model";
-import { getAvailableLocales, getLocale, getLocaleDir, setLocale, t } from "./i18n";
+import { formatDate, formatSlot, getAvailableLocales, getLocale, getLocaleDir, setLocale, t } from "./i18n";
 import {
   applyWindowsExeUpdate,
   initShell,
@@ -39,20 +39,24 @@ import { renderChangedNoticePng } from "./export/png";
 import { buildHandoverBundle, parseHandoverBundle, THEMES, type HandoverBundle, type Theme, type ViewMode } from "./export/handover";
 import { buildAnonymizedContext, maskPromptPII, unmaskTextPII } from "./ai/anonymize";
 import {
-  defaultAiSettings,
   detectCliInstalled,
   invokeAiProvider,
+  isAiProviderReady,
   launchTerminalCommand,
+  loadAiSettings,
+  saveAiSettings,
   type AiProviderId,
 } from "./ai/providers";
-import { buildAiSystemPrompt, parseAndValidateAiReply } from "./ai/actions";
+import { applyAiProposal, buildAiSystemPrompt, parseAndValidateAiReply, type ParsedAiReply } from "./ai/actions";
 import {
   checkGithubUpdate,
   CURRENT_VERSION,
+  fetchRecentReleases,
   getSavedUpdateRepo,
   isTrustedReleaseUrl,
   parseSha256Sums,
   setSavedUpdateRepo,
+  type ReleaseEntry,
   type UpdateInfo,
 } from "./updater";
 
@@ -69,7 +73,7 @@ const el = (tag: string, text = "", className = ""): HTMLElement => {
 const fact = (label: string, value: string | number) => [el("dt", label), el("dd", String(value))];
 
 const state = new AppState(createSampleProject());
-const aiSettings = defaultAiSettings();
+const aiSettings = loadAiSettings();
 
 let tab: Tab = "changes";
 let panel: Panel = "inspector";
@@ -81,6 +85,8 @@ let selectedSlot: number | null = 0;
 let activeChains: SwapChain[] = [];
 let statusMsg = "";
 let pendingUpdate: UpdateInfo | null = null;
+let updateCheckedAt: Date | null = null;
+let releases: ReleaseEntry[] | null = null; // null = loading
 const selectedMeetingTeachers = new Set<ID>();
 
 function say(msg: string): void {
@@ -89,8 +95,7 @@ function say(msg: string): void {
 }
 
 function slotLabel(slot: number): string {
-  const maxP = state.project.school.maxPeriods;
-  return t("grid.slot", { day: t(`day.${Math.floor(slot / maxP)}`), period: (slot % maxP) + 1 });
+  return formatSlot(slot, state.project.school.maxPeriods);
 }
 
 function weekLabel(): string {
@@ -595,7 +600,72 @@ function renderSetupAndReports(): void {
   }
 }
 
+function renderAiGate(): void {
+  const id = aiSettings.activeProvider;
+  const ready = isAiProviderReady(aiSettings, id);
+  $<HTMLSelectElement>("ai-active-select").value = id;
+  $("ai-gate").hidden = ready;
+  $("ai-status").hidden = !ready;
+  $("ai-status").textContent = `✓ ${t("ai.connected", { provider: aiSettings.providers[id].label })}`;
+  $<HTMLTextAreaElement>("ai-input").disabled = !ready;
+  $<HTMLButtonElement>("ai-send").disabled = !ready;
+}
+
+function setAiConnected(id: AiProviderId, connected: boolean): void {
+  aiSettings.connected[id] = connected;
+  renderAiGate();
+}
+
+async function detectAiCli(id: AiProviderId): Promise<string> {
+  const r = await detectCliInstalled(aiSettings.providers[id]);
+  setAiConnected(id, r.installed);
+  return r.installed ? `OK: ${r.detail}` : `N/A (${r.detail})`;
+}
+
+function detectAllAiClis(): void {
+  for (const cfg of Object.values(aiSettings.providers)) {
+    if (cfg.mode === "cli") void detectAiCli(cfg.id).catch(() => setAiConnected(cfg.id, false));
+  }
+}
+
+function renderUpdateInfo(): void {
+  const checked = updateCheckedAt
+    ? new Intl.DateTimeFormat(getLocale(), { dateStyle: "medium", timeStyle: "short" }).format(updateCheckedAt)
+    : t("update.never");
+  $("update-facts").replaceChildren(...fact(t("update.current"), `v${CURRENT_VERSION}`), ...fact(t("update.lastChecked"), checked));
+
+  const history = $("update-history");
+  if (!releases?.length) {
+    history.replaceChildren(el("p", t(releases ? "update.historyEmpty" : "update.loading")));
+    return;
+  }
+  history.replaceChildren(
+    ...releases.map((r) => {
+      const item = el("article", "", "notice-box release");
+      const head = el("div", "", "release-head");
+      head.append(el("h4", `v${r.version}`));
+      if (r.publishedAt) head.append(el("time", formatDate(isoFromDate(new Date(r.publishedAt)))));
+      item.append(head);
+      if (r.title.replace(/^v/, "") !== r.version) item.append(el("strong", r.title));
+      // Notes are untrusted Markdown: shown as plain text with the common marks removed.
+      if (r.notes) item.append(el("p", r.notes.replace(/^#+\s*|\*\*|`/gm, "")));
+      return item;
+    }),
+  );
+}
+
+async function loadReleaseHistory(): Promise<void> {
+  const repo = getSavedUpdateRepo();
+  releases = null;
+  renderUpdateInfo();
+  const list = await fetchRecentReleases(repo);
+  if (repo !== getSavedUpdateRepo()) return; // a newer request for another repo is running
+  releases = list;
+  renderUpdateInfo();
+}
+
 function renderSettings(): void {
+  renderUpdateInfo();
   const container = $("ai-provider-cards");
   container.replaceChildren();
   for (const id of ["claude", "codex", "gemini"] as AiProviderId[]) {
@@ -603,30 +673,46 @@ function renderSettings(): void {
     const card = el("div", "", "ai-card");
     card.append(el("strong", cfg.label));
 
-    const statusLine = el("div", "CLI 상태: 확인 전", "notice-box");
+    const statusText = () => t(isAiProviderReady(aiSettings, id) ? "ai.connected" : "ai.notConnected", { provider: cfg.label });
+    const statusLine = el("div", statusText(), "notice-box");
+    // A changed connection setting makes the earlier detection or test result invalid.
+    // The card is not re-rendered: that would swallow the button click that triggered this change event.
+    const onConfigChange = async () => {
+      saveAiSettings(aiSettings);
+      setAiConnected(id, false);
+      if (cfg.mode === "cli") await detectAiCli(id);
+      statusLine.textContent = statusText();
+    };
     const modeSel = document.createElement("select");
     modeSel.append(new Option("CLI 연동 (구독 사용)", "cli"), new Option("HTTP API 연동", "api"));
     modeSel.value = cfg.mode;
     modeSel.onchange = () => {
       cfg.mode = modeSel.value as "cli" | "api";
+      void onConfigChange();
     };
 
     const cmdInput = document.createElement("input");
     cmdInput.type = "text";
     cmdInput.value = cfg.cliCommand;
-    cmdInput.onchange = () => (cfg.cliCommand = cmdInput.value);
+    cmdInput.onchange = () => {
+      cfg.cliCommand = cmdInput.value;
+      void onConfigChange();
+    };
 
     const keyInput = document.createElement("input");
     keyInput.type = "password";
     keyInput.placeholder = "API Key (로컬 전용 보관)";
     keyInput.value = cfg.apiKey;
-    keyInput.onchange = () => (cfg.apiKey = keyInput.value);
+    keyInput.onchange = () => {
+      cfg.apiKey = keyInput.value;
+      renderAiGate();
+      statusLine.textContent = statusText();
+    };
 
     const btns = el("div", "", "actions");
     const bDetect = el("button", t("btn.detect")) as HTMLButtonElement;
     bDetect.onclick = async () => {
-      const r = await detectCliInstalled(cfg);
-      statusLine.textContent = r.installed ? `OK: ${r.detail}` : `N/A (${r.detail})`;
+      statusLine.textContent = await detectAiCli(id);
     };
     const bInstall = el("button", t("btn.cliInstall")) as HTMLButtonElement;
     bInstall.onclick = () => launchTerminalCommand(cfg.installCommand);
@@ -637,8 +723,10 @@ function renderSettings(): void {
       statusLine.textContent = "테스트 중...";
       try {
         const out = await invokeAiProvider(cfg, 'Reply with {"message":"OK","actions":[]}');
+        setAiConnected(id, true);
         statusLine.textContent = `연결 성공: ${out.slice(0, 80)}`;
       } catch (e) {
+        setAiConnected(id, false);
         statusLine.textContent = `실패: ${(e as Error).message}`;
       }
     };
@@ -701,6 +789,8 @@ function restorePreferences(pref: HandoverBundle["preferences"]): void {
     const { mode, apiModel, apiKey } = pref.aiProviders[cfg.id];
     Object.assign(cfg, { mode, apiModel, apiKey: apiKey ?? cfg.apiKey });
   }
+  saveAiSettings(aiSettings);
+  detectAllAiClis();
 
   // These two can run programs on this PC, so a file from someone else must not change them silently.
   const commands = providers.filter((cfg) => pref.aiProviders[cfg.id].cliCommand !== cfg.cliCommand);
@@ -709,9 +799,12 @@ function restorePreferences(pref: HandoverBundle["preferences"]): void {
   if (repoChanged) risky.push(`GitHub: ${pref.updateRepo}`);
   if (risky.length === 0 || !confirm(`${t("handover.confirmRisky")}\n\n${risky.join("\n")}`)) return;
   for (const cfg of commands) cfg.cliCommand = pref.aiProviders[cfg.id].cliCommand;
+  saveAiSettings(aiSettings);
+  detectAllAiClis();
   if (repoChanged) {
     setSavedUpdateRepo(pref.updateRepo);
     $<HTMLInputElement>("update-repo").value = getSavedUpdateRepo();
+    void loadReleaseHistory();
   }
 }
 
@@ -744,6 +837,7 @@ function showTab(next: Tab): void {
   $("btn-precheck").hidden = tab !== "schedule";
   $("btn-autosched").hidden = tab !== "schedule";
   refreshAll();
+  if (tab === "settings" && !releases?.length) void loadReleaseHistory();
 }
 
 function showPanel(next: Panel): void {
@@ -753,6 +847,7 @@ function showPanel(next: Panel): void {
   }
   $("panel-inspector").hidden = panel !== "inspector";
   $("panel-ai").hidden = panel !== "ai";
+  renderAiGate();
 }
 
 function setDrawerOpen(open: boolean): void {
@@ -768,6 +863,7 @@ function toggleDrawer(): void {
 
 function refreshAll(): void {
   renderI18n();
+  renderAiGate();
   renderLiveBar();
   if (tab === "schedule" || tab === "changes") renderGrid();
   if (tab === "setup" || tab === "reports") renderSetupAndReports();
@@ -943,6 +1039,7 @@ const actions: Record<string, () => Promise<void> | void> = {
     const slug = (input.value.trim() || getSavedUpdateRepo()).trim();
     input.value = slug;
     setSavedUpdateRepo(slug);
+    void loadReleaseHistory();
     const box = $("update-status");
     const applyBtn = $("btn-settings-apply-update");
     applyBtn.hidden = true;
@@ -952,11 +1049,13 @@ const actions: Record<string, () => Promise<void> | void> = {
       box.textContent = `확인 불가 (오프라인 또는 릴리스 없음) · 현재 v${CURRENT_VERSION}`;
       return;
     }
+    updateCheckedAt = new Date();
+    renderUpdateInfo();
     if (info.hasUpdate) {
       pendingUpdate = info;
       showUpdateBanner(info);
       applyBtn.hidden = false;
-      box.textContent = `새 버전 v${info.latestVersion} 출시! ${info.releaseNotes ? `— ${info.releaseNotes.slice(0, 140)}` : ""}`;
+      box.textContent = `새 버전 v${info.latestVersion} 출시!`;
     } else {
       pendingUpdate = null;
       $("update-banner").hidden = true;
@@ -995,6 +1094,13 @@ const actions: Record<string, () => Promise<void> | void> = {
     const res = await applyWindowsExeUpdate(info.downloadUrl, expectedHash, info.latestVersion, setProgress);
     setProgress(res.message);
   },
+  openReleases: () => openExternalUrl(`https://github.com/${getSavedUpdateRepo()}/releases`),
+  openAiSettings: () => {
+    if (!$("drawer-backdrop").hidden) setDrawerOpen(false); // the overlay drawer would cover the settings
+    showTab("settings");
+    $("ai-provider-cards").scrollIntoView({ block: "center" });
+    $("ai-provider-cards").focus({ preventScroll: true });
+  },
   dismissUpdate: () => {
     $("update-banner").hidden = true;
   },
@@ -1012,13 +1118,52 @@ async function runStartupUpdateCheck(): Promise<void> {
   const repo = getSavedUpdateRepo();
   ($("update-repo") as HTMLInputElement).value = repo;
   const info = await checkGithubUpdate(repo);
-  if (info?.hasUpdate) {
+  if (!info) return;
+  updateCheckedAt = new Date();
+  renderUpdateInfo();
+  if (info.hasUpdate) {
     pendingUpdate = info;
     showUpdateBanner(info);
     $("btn-settings-apply-update").hidden = false;
     $("update-status").textContent = `새 버전 v${info.latestVersion} 사용 가능`;
   }
 }
+
+/** Preview card for validated AI actions; the button applies all mutating ones as a single undo unit. */
+function buildAiActionCard(reply: ParsedAiReply): HTMLElement {
+  const card = el("div", "", "ai-actions");
+  const list = el("ul");
+  list.append(...reply.previews.map((text) => el("li", text)));
+  card.append(el("strong", t("ai.previewTitle")), list);
+  if (reply.actions.every((a) => a.action === "find_free_teachers")) return card;
+
+  const btn = el("button", t("ai.apply"), "primary btn-sm") as HTMLButtonElement;
+  btn.type = "button";
+  const result = el("p");
+  result.setAttribute("role", "status");
+  btn.onclick = () => {
+    let msg: string;
+    try {
+      msg = t("ai.applyDone", { n: applyAiProposal(state, reply) });
+      btn.disabled = true;
+      btn.textContent = `✓ ${t("ai.applied")}`;
+      activeChains = []; // computed from the timetable before this change
+    } catch {
+      msg = t("ai.stale");
+    }
+    result.textContent = msg;
+    say(msg);
+    refreshAll();
+  };
+  card.append(btn, result);
+  return card;
+}
+
+$("ai-active-select").addEventListener("change", (ev) => {
+  aiSettings.activeProvider = (ev.target as HTMLSelectElement).value as AiProviderId;
+  saveAiSettings(aiSettings);
+  renderAiGate();
+});
 
 // AI Chat form submission (with PII anonymization + engine validation preview)
 $("ai-form").addEventListener("submit", async (ev) => {
@@ -1031,20 +1176,20 @@ $("ai-form").addEventListener("submit", async (ev) => {
   const feed = $("ai-messages");
   feed.append(el("div", userText, "ai-msg user"));
 
-  const providerId = ($("ai-active-select") as HTMLSelectElement).value as AiProviderId;
-  const cfg = aiSettings.providers[providerId];
+  const cfg = aiSettings.providers[aiSettings.activeProvider];
   const ctx = buildAnonymizedContext(state.project);
   const fullPrompt = `${buildAiSystemPrompt(ctx.summary)}\nUser: ${maskPromptPII(userText, ctx)}`;
 
   const pending = el("div", `${cfg.label} 응답 대기 중...`, "ai-msg bot");
   feed.append(pending);
   try {
-    const raw = await invokeAiProvider(cfg, fullPrompt);
+    const raw = unmaskTextPII(await invokeAiProvider(cfg, fullPrompt), ctx);
     const parsed = parseAndValidateAiReply(raw, state.project);
-    pending.textContent = unmaskTextPII(parsed.message || raw, ctx);
+    pending.textContent = parsed.message || (parsed.actions.length > 0 ? "" : raw);
     if (parsed.validationErrors.length > 0) {
       pending.textContent += `\n(검증 경고: ${parsed.validationErrors.join(", ")})`;
     }
+    if (parsed.actions.length > 0) pending.append(buildAiActionCard(parsed));
   } catch (err) {
     pending.textContent = `오류: ${(err as Error).message}\n(설정 탭에서 CLI 설치·로그인 또는 API 키를 확인하세요.)`;
   }
@@ -1101,7 +1246,8 @@ initShell();
 initLangSelector();
 initThemeSelector();
 showPanel("inspector");
-setDrawerOpen(window.innerWidth >= 1024);
+setDrawerOpen(false);
 showTab("changes");
 setInterval(renderLiveBar, 30_000);
+detectAllAiClis();
 void runStartupUpdateCheck();

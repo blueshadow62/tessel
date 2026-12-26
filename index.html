@@ -49,7 +49,7 @@
         <span id="update-banner-notes"></span>
       </div>
       <div class="actions">
-        <button type="button" id="btn-apply-update" class="primary btn-sm" data-action="applyUpdate">지금 업데이트</button>
+        <button type="button" id="btn-apply-update" class="primary btn-sm" data-action="applyUpdate" data-t="btn.applyUpdate"></button>
         <button type="button" class="btn-sm" data-action="dismissUpdate">닫기</button>
       </div>
     </div>
@@ -165,24 +165,33 @@
         <section id="view-settings" class="page" hidden>
           <div class="page-inner">
             <h1 data-t="nav.settings"></h1>
-            <div class="card-row settings-grid">
-              <div class="card card-span-2">
-                <h2 data-t="settings.aiTitle"></h2>
-                <p data-t="settings.aiDesc"></p>
-                <div id="ai-provider-cards" class="ai-cards"></div>
-              </div>
-              <div class="card">
-                <h2 data-t="settings.updateTitle"></h2>
-                <p data-t="settings.updateDesc"></p>
-                <label class="field">
-                  <span data-t="settings.repoLabel"></span>
-                  <input id="update-repo" type="text" placeholder="username/tessel" />
-                </label>
-                <div class="actions block-gap-sm">
-                  <button type="button" class="primary" data-action="checkUpdate" data-t="btn.checkUpdate"></button>
-                  <button type="button" id="btn-settings-apply-update" class="orange" data-action="applyUpdate" hidden>지금 업데이트</button>
+            <div class="card">
+              <h2 data-t="settings.aiTitle"></h2>
+              <p data-t="settings.aiDesc"></p>
+              <div id="ai-provider-cards" class="ai-cards" role="group" tabindex="-1" data-t-label="settings.aiTitle"></div>
+            </div>
+            <div class="card">
+              <h2 data-t="settings.updateTitle"></h2>
+              <p data-t="settings.updateDesc"></p>
+              <div class="card-row">
+                <div class="update-info">
+                  <dl id="update-facts" class="facts"></dl>
+                  <label class="field">
+                    <span data-t="settings.repoLabel"></span>
+                    <input id="update-repo" type="text" placeholder="username/tessel" />
+                  </label>
+                  <p data-t="update.verifyDesc"></p>
+                  <div class="actions">
+                    <button type="button" class="primary" data-action="checkUpdate" data-t="btn.checkUpdate"></button>
+                    <button type="button" id="btn-settings-apply-update" class="orange" data-action="applyUpdate" data-t="btn.applyUpdate" hidden></button>
+                    <button type="button" data-action="openReleases" data-t="btn.openReleases"></button>
+                  </div>
+                  <div id="update-status" class="notice-box" role="status"></div>
                 </div>
-                <div id="update-status" class="notice-box block-gap-sm">v0.2.0</div>
+                <div class="update-info">
+                  <h3 data-t="update.history"></h3>
+                  <div id="update-history" class="log-list"></div>
+                </div>
               </div>
             </div>
             <div class="card">
@@ -209,7 +218,7 @@
       <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
 
       <!-- Collapsible Right Drawer -->
-      <aside id="drawer" class="drawer" data-t-label="ui.panel">
+      <aside id="drawer" class="drawer" data-t-label="ui.panel" hidden>
         <div id="drawer-tabs" class="tabs">
           <button type="button" data-panel="inspector" data-t="drawer.inspector"></button>
           <button type="button" data-panel="ai" data-t="drawer.ai"></button>
@@ -224,10 +233,16 @@
             </select>
             <span class="ai-badge" data-t="ai.badge"></span>
           </div>
+          <p id="ai-status" class="ai-status" role="status" hidden></p>
+          <div id="ai-gate" class="notice-box ai-gate" role="status">
+            <strong data-t="ai.notConnected"></strong>
+            <p data-t="ai.gateDesc"></p>
+            <button type="button" class="primary" data-action="openAiSettings" data-t="ai.openSettings"></button>
+          </div>
           <div id="ai-messages" class="ai-messages"></div>
           <form id="ai-form" class="ai-form">
-            <textarea id="ai-input" rows="2" data-t-placeholder="ai.placeholder"></textarea>
-            <button type="submit" class="primary" data-t="btn.send"></button>
+            <textarea id="ai-input" rows="2" data-t-placeholder="ai.placeholder" disabled></textarea>
+            <button type="submit" id="ai-send" class="primary" data-t="btn.send" disabled></button>
           </form>
         </div>
       </aside>

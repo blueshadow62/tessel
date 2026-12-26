@@ -68,6 +68,11 @@ export function t(key: string, params?: Record<string, string | number>): string
   return raw.replace(/\{(\w+)\}/g, (_, k) => String(params[k] ?? `{${k}}`));
 }
 
+/** Weekday + period label for a 0-based timetable slot. */
+export function formatSlot(slot: number, maxPeriods: number): string {
+  return t("grid.slot", { day: t(`day.${Math.floor(slot / maxPeriods)}`), period: (slot % maxPeriods) + 1 });
+}
+
 export function formatDate(isoDate: string): string {
   const [y, m, d] = isoDate.split("-").map(Number);
   if (!y || !m || !d) return isoDate;

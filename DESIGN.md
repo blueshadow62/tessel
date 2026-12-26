@@ -11,8 +11,8 @@ Single Source of Truth for the **차곡 (Chagok) / Tessel** desktop & web UI.
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **Compact (Mobile)** | `< 600px` | `4` | `12px` (`--space-150`) | `16px` (`--space-200`) | Closed by default; fixed slide-over overlay |
 | **Medium (Tablet)** | `600px–839px` | `8` | `16px` (`--space-200`) | `24px` (`--space-300`) | Closed by default; fixed slide-over overlay |
-| **Expanded** | `840px–1199px` | `12` | `20px` (`--space-250`) | `24px` (`--space-300`) | Overlay below `1024px`, docked `300px` at `>= 1024px` |
-| **Large (Desktop)** | `>= 1200px` | `12` | `24px` (`--space-300`) | `32px` (`--space-400`) | Docked `300px` right inspector/AI panel |
+| **Expanded** | `840px–1199px` | `12` | `20px` (`--space-250`) | `24px` (`--space-300`) | Closed by default; overlay below `1024px`, docks `300px` at `>= 1024px` when opened |
+| **Large (Desktop)** | `>= 1200px` | `12` | `24px` (`--space-300`) | `32px` (`--space-400`) | Closed by default; docks as a `300px` right inspector/AI panel when opened |
 
 ## 3. Hard Token Constraints
 - **Spacing**: `0, 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64px` via `var(--space-*)` only.

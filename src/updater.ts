@@ -87,6 +87,41 @@ export async function checkGithubUpdate(repoSlug: string): Promise<UpdateInfo | 
   }
 }
 
+export interface ReleaseEntry {
+  version: string;
+  title: string;
+  publishedAt: string;
+  notes: string;
+  url: string;
+}
+
+/** Recent releases, newest first (offline-safe: returns [] on any error). */
+export async function fetchRecentReleases(repoSlug: string, limit = 5): Promise<ReleaseEntry[]> {
+  if (!repoSlug.includes("/")) return [];
+  try {
+    const res = await fetch(`https://api.github.com/repos/${repoSlug}/releases?per_page=${limit}`, {
+      headers: { Accept: "application/vnd.github+json" },
+    });
+    if (!res.ok) return [];
+    const data = (await res.json()) as {
+      tag_name: string;
+      name?: string | null;
+      published_at?: string | null;
+      body?: string | null;
+      html_url: string;
+    }[];
+    return data.map((r) => ({
+      version: r.tag_name.replace(/^v/, ""),
+      title: r.name || r.tag_name,
+      publishedAt: r.published_at ?? "",
+      notes: (r.body ?? "").trim(),
+      url: r.html_url,
+    }));
+  } catch {
+    return [];
+  }
+}
+
 export function compareSemver(a: string, b: string): number {
   const pa = a.split(".").map((n) => Number.parseInt(n, 10) || 0);
   const pb = b.split(".").map((n) => Number.parseInt(n, 10) || 0);

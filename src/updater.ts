@@ -1,4 +1,4 @@
-export const CURRENT_VERSION = "0.2.1";
+export const CURRENT_VERSION = "0.2.2";
 export const DEFAULT_UPDATE_REPO = "blueshadow62/tessel";
 
 export interface UpdateInfo {

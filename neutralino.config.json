@@ -1,0 +1,54 @@
+{
+  "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
+  "applicationId": "app.tessel.timetable",
+  "version": "0.2.0",
+  "defaultMode": "window",
+  "port": 0,
+  "documentRoot": "/resources/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "tokenSecurity": "one-time",
+  "logging": {
+    "enabled": true,
+    "writeToLogFile": false
+  },
+  "nativeAllowList": [
+    "app.*",
+    "os.showOpenDialog",
+    "os.showSaveDialog",
+    "os.getPath",
+    "os.open",
+    "os.execCommand",
+    "filesystem.readFile",
+    "filesystem.writeFile",
+    "filesystem.readBinaryFile",
+    "filesystem.writeBinaryFile",
+    "filesystem.createDirectory",
+    "filesystem.getStats",
+    "filesystem.readDirectory",
+    "filesystem.move",
+    "window.*"
+  ],
+  "modes": {
+    "window": {
+      "title": "차곡 · Tessel",
+      "width": 1360,
+      "height": 860,
+      "minWidth": 960,
+      "minHeight": 640,
+      "center": true,
+      "icon": "/resources/icon.png",
+      "enableInspector": false,
+      "useSavedState": true
+    }
+  },
+  "cli": {
+    "binaryName": "Tessel",
+    "resourcesPath": "/resources/",
+    "extensionsPath": "/extensions/",
+    "clientLibrary": "/resources/neutralino.js",
+    "binaryVersion": "6.5.0",
+    "clientVersion": "6.5.0"
+  }
+}

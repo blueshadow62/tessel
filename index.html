@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="author" content="차곡 · Tessel" />
+    <title>차곡 시간표</title>
+    <link rel="icon" href="/icon.svg" />
+    <link rel="stylesheet" href="/src/tokens.css" />
+    <link rel="stylesheet" href="/src/style.css" />
+    <script src="/neutralino.js"></script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <header class="nav">
+      <div class="brand">
+        <img src="/icon.svg" alt="" width="24" height="24" />
+        <strong data-t="app.name"></strong>
+      </div>
+      <nav id="tabs" class="tabs" data-t-label="ui.mainNav">
+        <button type="button" data-tab="setup" data-t="nav.setup"></button>
+        <button type="button" data-tab="schedule" data-t="nav.schedule"></button>
+        <button type="button" data-tab="changes" data-t="nav.changes"></button>
+        <button type="button" data-tab="reports" data-t="nav.reports"></button>
+        <button type="button" data-tab="settings" data-t="nav.settings"></button>
+      </nav>
+      <div class="nav-meta">
+        <span id="saved" class="saved"></span>
+        <select id="lang-select" class="lang-select" aria-label="Language"></select>
+        <button type="button" id="drawer-toggle" class="quiet" aria-controls="drawer" title="Ctrl+Shift+A" data-t="ui.panel"></button>
+      </div>
+    </header>
+
+    <div class="live">
+      <strong id="live-now"></strong>
+      <span id="live-teachers"></span>
+      <span id="live-rooms"></span>
+      <output id="message"></output>
+    </div>
+
+    <div id="update-banner" class="update-banner" hidden>
+      <div class="update-banner-text">
+        <strong id="update-banner-title"></strong>
+        <span id="update-banner-notes"></span>
+      </div>
+      <div class="actions">
+        <button type="button" id="btn-apply-update" class="primary btn-sm" data-action="applyUpdate">지금 업데이트</button>
+        <button type="button" class="btn-sm" data-action="dismissUpdate">닫기</button>
+      </div>
+    </div>
+
+    <div class="body">
+      <main>
+        <!-- Main Grid View (Schedule + Weekly Changes) -->
+        <section id="view-grid" class="view-grid">
+          <div class="toolbar">
+            <div class="toolbar-main">
+              <div class="toolbar-left">
+                <div id="week-nav" class="segmented">
+                  <button type="button" data-action="prevWeek" data-t="btn.prevWeek"></button>
+                  <button type="button" data-action="thisWeek" data-t="btn.thisWeek"></button>
+                  <button type="button" data-action="nextWeek" data-t="btn.nextWeek"></button>
+                </div>
+                <h1 id="grid-title" class="toolbar-title"></h1>
+                <select id="view-mode" aria-label="View mode">
+                  <option value="class" data-t="view.class"></option>
+                  <option value="teacher" data-t="view.teacher"></option>
+                  <option value="room" data-t="view.room"></option>
+                </select>
+                <input id="grid-search" type="search" data-t-placeholder="ui.searchPlaceholder" />
+              </div>
+              <div class="actions toolbar-actions">
+                <button type="button" data-action="undo" title="Ctrl+Z" data-t="btn.undo"></button>
+                <button type="button" data-action="redo" title="Ctrl+Y" data-t="btn.redo"></button>
+                <button type="button" id="btn-precheck" data-action="precheck" data-t="btn.precheck"></button>
+                <button type="button" id="btn-autosched" class="primary" data-action="autoSchedule" data-t="btn.autoSchedule"></button>
+                <button type="button" data-action="saveJson" data-t="btn.saveJson"></button>
+                <button type="button" data-action="openJson" data-t="btn.openJson"></button>
+                <button type="button" data-action="print" data-t="btn.print"></button>
+              </div>
+            </div>
+            <ul id="legend" class="legend">
+              <li class="cell-slashed" data-t="cell.slashed"></li>
+              <li class="cell-paid" data-t="cell.paidMakeup"></li>
+              <li class="cell-unpaid" data-t="cell.unpaidMakeup"></li>
+              <li class="cell-changed" data-t="cell.changed"></li>
+              <li class="cell-swap" data-t="cell.swapCandidate"></li>
+            </ul>
+          </div>
+
+          <div class="grid-card">
+            <div id="grid" class="grid-scroll ds-table-scroll"></div>
+            <div id="unresolved-bar" class="tray" hidden></div>
+          </div>
+        </section>
+
+        <!-- Tab 1: Setup & Import -->
+        <section id="view-setup" class="page" hidden>
+          <div class="page-inner">
+            <h1 data-t="nav.setup"></h1>
+            <div class="card-row">
+              <div class="card">
+                <h2 data-t="setup.summary"></h2>
+                <dl id="setup-counts" class="facts"></dl>
+                <h3 class="section-subhead" data-t="setup.bells"></h3>
+                <dl id="setup-bells" class="facts"></dl>
+              </div>
+              <div class="card">
+                <h2 data-t="setup.importTitle"></h2>
+                <p data-t="setup.importDesc"></p>
+                <div class="actions block-gap">
+                  <button type="button" class="primary" data-action="importXlsx" data-t="btn.importXlsx"></button>
+                  <button type="button" data-action="openJson" data-t="btn.openJson"></button>
+                </div>
+                <textarea id="paste-box" rows="6" data-t-placeholder="setup.pastePlaceholder"></textarea>
+                <div class="actions block-gap-sm">
+                  <button type="button" data-action="importPaste" data-t="btn.importPaste"></button>
+                </div>
+              </div>
+              <div class="card">
+                <h2 data-t="setup.meetingTitle"></h2>
+                <p data-t="setup.meetingDesc"></p>
+                <div id="meeting-teachers" class="chip-list"></div>
+                <div id="meeting-result" class="notice-box block-gap-sm"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Reports & Exports -->
+        <section id="view-reports" class="page" hidden>
+          <div class="page-inner">
+            <h1 data-t="nav.reports"></h1>
+            <div class="card-row">
+              <div class="card">
+                <h2 data-t="reports.summary"></h2>
+                <dl id="report-counts" class="facts"></dl>
+                <div class="actions block-gap">
+                  <button type="button" class="primary" data-action="exportXlsx" data-t="btn.exportXlsx"></button>
+                  <button type="button" data-action="exportForm" data-t="btn.exportForm"></button>
+                  <button type="button" data-action="exportSettlement" data-t="btn.exportSettlement"></button>
+                  <button type="button" data-action="exportNeis" data-t="btn.exportNeis"></button>
+                  <button type="button" data-action="exportChangedPng" data-t="btn.exportChangedPng"></button>
+                  <button type="button" data-action="print" data-t="btn.print"></button>
+                </div>
+              </div>
+              <div class="card">
+                <h2 data-t="reports.teacherStats"></h2>
+                <div id="teacher-stats-table" class="stats-scroll ds-table-scroll"></div>
+              </div>
+            </div>
+            <div class="card section-card">
+              <h2 data-t="reports.changeLog"></h2>
+              <div id="change-log-list" class="log-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 5: Settings (AI CLI Install/Login + API + GitHub Updates + Multi-language) -->
+        <section id="view-settings" class="page" hidden>
+          <div class="page-inner">
+            <h1 data-t="nav.settings"></h1>
+            <div class="card-row settings-grid">
+              <div class="card card-span-2">
+                <h2 data-t="settings.aiTitle"></h2>
+                <p data-t="settings.aiDesc"></p>
+                <div id="ai-provider-cards" class="ai-cards"></div>
+              </div>
+              <div class="card">
+                <h2 data-t="settings.updateTitle"></h2>
+                <p data-t="settings.updateDesc"></p>
+                <label class="field">
+                  <span data-t="settings.repoLabel"></span>
+                  <input id="update-repo" type="text" placeholder="username/tessel" />
+                </label>
+                <div class="actions block-gap-sm">
+                  <button type="button" class="primary" data-action="checkUpdate" data-t="btn.checkUpdate"></button>
+                  <button type="button" id="btn-settings-apply-update" class="orange" data-action="applyUpdate" hidden>지금 업데이트</button>
+                </div>
+                <div id="update-status" class="notice-box block-gap-sm">v0.2.0</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+      <!-- Collapsible Right Drawer -->
+      <aside id="drawer" class="drawer" data-t-label="ui.panel">
+        <div id="drawer-tabs" class="tabs">
+          <button type="button" data-panel="inspector" data-t="drawer.inspector"></button>
+          <button type="button" data-panel="ai" data-t="drawer.ai"></button>
+        </div>
+        <div id="panel-inspector" class="panel"></div>
+        <div id="panel-ai" class="panel ai-panel" hidden>
+          <div class="ai-header">
+            <select id="ai-active-select" aria-label="AI Provider">
+              <option value="claude">Claude Code</option>
+              <option value="codex">Codex</option>
+              <option value="gemini">Gemini / Antigravity</option>
+            </select>
+            <span class="ai-badge" data-t="ai.badge"></span>
+          </div>
+          <div id="ai-messages" class="ai-messages"></div>
+          <form id="ai-form" class="ai-form">
+            <textarea id="ai-input" rows="2" data-t-placeholder="ai.placeholder"></textarea>
+            <button type="submit" class="primary" data-t="btn.send"></button>
+          </form>
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>

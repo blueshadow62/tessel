@@ -1,0 +1,27 @@
+{
+  "name": "tessel",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build:web": "tsc --noEmit && vite build",
+    "neu:update": "neu update",
+    "build": "pnpm build:web && neu build --embed-resources"
+  },
+  "dependencies": {
+    "@neutralinojs/lib": "^5.5.0",
+    "exceljs": "^4.4.0"
+  },
+  "devDependencies": {
+    "@neutralinojs/neu": "^11.4.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.0",
+    "vitest": "^3.0.8"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["esbuild"]
+  }
+}

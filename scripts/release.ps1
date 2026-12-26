@@ -1,0 +1,41 @@
+﻿param(
+  [Parameter(Mandatory = $true)]
+  [string]$Version,
+  [string]$Notes = "차곡 / Tessel 업데이트"
+)
+
+$ErrorActionPreference = "Stop"
+$Root = Split-Path -Parent $PSScriptRoot
+Set-Location $Root
+
+$cleanVer = $Version.TrimStart("v")
+$tag = "v$cleanVer"
+
+# 1. Sync version across package.json, neutralino.config.json, and src/updater.ts
+(Get-Content package.json -Raw) -replace '"version":\s*"[^"]+"', "`"version`": `"$cleanVer`"" | Set-Content package.json -NoNewline -Encoding UTF8
+(Get-Content neutralino.config.json -Raw) -replace '"version":\s*"[^"]+"', "`"version`": `"$cleanVer`"" | Set-Content neutralino.config.json -NoNewline -Encoding UTF8
+(Get-Content src/updater.ts -Raw) -replace 'CURRENT_VERSION = "[^"]+"', "CURRENT_VERSION = `"$cleanVer`"" | Set-Content src/updater.ts -NoNewline -Encoding UTF8
+
+# 2. Typecheck, test, build web + portable EXE
+node node_modules/typescript/bin/tsc --noEmit
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+node node_modules/vitest/vitest.mjs run
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+node node_modules/vite/bin/vite.js build
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+node node_modules/@neutralinojs/neu/bin/neu.js build --embed-resources
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+# 3. Generate SHA256SUMS.txt for 1-click in-app updater verification
+$exePath = Join-Path $Root "dist\Tessel\Tessel-win_x64.exe"
+$shaPath = Join-Path $Root "dist\Tessel\SHA256SUMS.txt"
+$hash = (Get-FileHash -Path $exePath -Algorithm SHA256).Hash.ToLower()
+"$hash  Tessel-win_x64.exe" | Set-Content -Path $shaPath -Encoding ASCII
+
+# 4. Commit, tag, push, and publish GitHub Release
+git add package.json neutralino.config.json src/updater.ts
+git commit -m "release: $tag"
+git tag $tag
+git push origin HEAD --tags
+gh release create $tag $exePath $shaPath --title "차곡 / Tessel $tag" --notes $Notes
+Write-Host "Published $tag with SHA-256: $hash"

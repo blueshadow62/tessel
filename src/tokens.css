@@ -1,0 +1,201 @@
+/* ==========================================================================
+   Unified Design Tokens — Profile C: Productivity & Collaboration
+   Microsoft Fluent 2 + Atlassian Design System
+   Single Source of Truth: DESIGN.md
+   ========================================================================== */
+
+:root {
+  /* 1. Spacing Scale (4px base unit / 8px major rhythm) */
+  --space-0: 0px;
+  --space-025: 2px;
+  --space-050: 4px;
+  --space-075: 6px;
+  --space-100: 8px;
+  --space-150: 12px;
+  --space-200: 16px;
+  --space-250: 20px;
+  --space-300: 24px;
+  --space-400: 32px;
+  --space-500: 40px;
+  --space-600: 48px;
+  --space-800: 64px;
+
+  /* 2. Layout Grid & Container Tokens (Profile C Preset) */
+  --grid-columns: 12;
+  --grid-gutter: var(--space-300);
+  --grid-margin: var(--space-400);
+  --section-gap: var(--space-400);
+  --card-padding: var(--space-250);
+  --container-max-lg: 1280px;
+  --container-max-xl: 1440px;
+  --measure-prose: 68ch;
+
+  /* 3. Border Radius Scale */
+  --radius-none: 0px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 9999px;
+  --radius-card: var(--radius-lg);
+  --radius-control: var(--radius-md);
+
+  /* 4. Typography Scale (Korean-optimized Pretendard + System Sans) */
+  --font-family-sans: "Pretendard Variable", "Pretendard", "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+  --font-family-mono: "JetBrains Mono", "Cascadia Code", "D2Coding", ui-monospace, SFMono-Regular, monospace;
+
+  --font-size-caption: 12px;
+  --font-size-body-sm: 13px;
+  --font-size-body: 14px;
+  --font-size-h3: 16px;
+  --font-size-h2: 20px;
+  --font-size-h1: 24px;
+  --font-size-display: 32px;
+
+  --line-height-display: 1.25;
+  --line-height-h1: 1.33;
+  --line-height-h2: 1.4;
+  --line-height-h3: 1.45;
+  --line-height-body: 1.5;
+  --line-height-caption: 1.35;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* 5. Component Sizing Tokens */
+  --control-height-sm: 32px;
+  --control-height-md: 36px;
+  --control-height-lg: 44px;
+  --control-height-default: var(--control-height-md);
+
+  --icon-size-sm: 16px;
+  --icon-size-md: 20px;
+  --icon-size-lg: 24px;
+
+  /* 6. Color System (WCAG 2.1 AA Neutrals + Chagok/Tessel Brand & Semantic) */
+  --color-bg-canvas: #F5F7FA;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-subtle: #EEF2F6;
+  --color-bg-hover: #F1F5F9;
+
+  --color-border-subtle: #E2E8F0;
+  --color-border-default: #CBD5E1;
+  --color-border-control: #768396;
+  --color-border-strong: #64748B;
+
+  --color-text-primary: #111827;
+  --color-text-secondary: #4B5563;
+  --color-text-muted: #596370;
+  --color-text-inverse: #FFFFFF;
+
+  --color-brand-primary: #5046E5;
+  --color-brand-hover: #4338CA;
+  --color-brand-subtle: #EEEDFD;
+  --color-brand-border: #C7D2FE;
+
+  --color-accent-orange: #F37021;
+  --color-accent-orange-fill: #C2410C;
+  --color-accent-orange-hover: #9A3412;
+  --color-accent-orange-bg: #FFF7ED;
+  --color-accent-orange-border: #C2410C;
+  --color-accent-orange-text: #9A3412;
+
+  --color-info-text: #075985;
+  --color-info-bg: #E0F2FE;
+  --color-info-border: #0369A1;
+
+  --color-success-text: #15803D;
+  --color-success-bg: #DCFCE7;
+  --color-success-border: #15803D;
+
+  --color-warning-text: #B45309;
+  --color-warning-bg: #FEF3C7;
+  --color-warning-border: #F59E0B;
+
+  --color-danger-text: #B91C1C;
+  --color-danger-bg: #FEF2F2;
+  --color-danger-border: #FECACA;
+
+  /* 7. Elevation (Shadows) & Z-Index Layers */
+  --shadow-none: none;
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08), 0 2px 4px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14), 0 4px 8px rgba(15, 23, 42, 0.06);
+  --shadow-cell-paid: inset 0 0 0 1px var(--color-accent-orange);
+  --shadow-cell-unpaid: inset 0 0 0 1px var(--color-info-border);
+  --shadow-cell-swap: inset 0 0 0 1px var(--color-success-border);
+
+  --z-base: 0;
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+
+  /* 8. Motion */
+  --duration-fast: 120ms;
+  --duration-normal: 200ms;
+  --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (max-width: 1199px) {
+  :root {
+    --grid-gutter: var(--space-250);
+    --grid-margin: var(--space-300);
+  }
+}
+
+@media (max-width: 839px) {
+  :root {
+    --grid-columns: 8;
+    --grid-gutter: var(--space-200);
+    --grid-margin: var(--space-300);
+  }
+}
+
+@media (max-width: 599px) {
+  :root {
+    --grid-columns: 4;
+    --grid-gutter: var(--space-150);
+    --grid-margin: var(--space-200);
+    --control-height-default: var(--control-height-lg);
+  }
+}
+
+.ds-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ds-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Accessibility & Hit-Target Safeguards (Apple HIG + W3C WCAG 2.2) */
+.ds-icon-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+}
+
+@media (max-width: 599px) {
+  .ds-icon-btn {
+    min-width: var(--control-height-lg);
+    min-height: var(--control-height-lg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

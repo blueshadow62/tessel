@@ -31,4 +31,8 @@ Single Source of Truth for the **차곡 (Chagok) / Tessel** desktop & web UI.
   - Swap Candidate: Emerald `#15803D` (`--color-success-text`), Soft `#DCFCE7`
   - Changed Lesson: Amber `#B45309` (`--color-warning-text`), Soft `#FEF3C7`
   - Cancelled (Slashed): Subtle diagonal hatching (`#F8FAFC` / `#DBE1EA`)
+- **Themes** (`<html data-theme>`, stored in `localStorage` as `tessel.theme`): `light` (default `:root`), `dark` (calm slate), `invert` (monochrome on `#000000`).
+  - Themes override color/shadow tokens in `tokens.css` only; components never branch on the theme. `--color-text-inverse` is the text color on filled controls in every theme.
+  - `invert` separates cell states by shape: hatching = cancelled, two bars = paid, one bar = unpaid, corner = changed, ring + fill = swap.
+  - Theme blocks live inside `@media screen`, so A4 print always uses the light palette.
 - **RTL Support**: Use CSS Logical Properties (`margin-inline`, `padding-inline`, `border-inline-start`, `inset-inline-end`) so Arabic (`dir="rtl"`) mirrors cleanly.

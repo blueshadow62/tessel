@@ -26,7 +26,12 @@
       </nav>
       <div class="nav-meta">
         <span id="saved" class="saved"></span>
-        <select id="lang-select" class="lang-select" aria-label="Language"></select>
+        <select id="lang-select" class="nav-select" aria-label="Language"></select>
+        <select id="theme-select" class="nav-select" data-t-label="theme.label">
+          <option value="light" data-t="theme.light"></option>
+          <option value="dark" data-t="theme.dark"></option>
+          <option value="invert" data-t="theme.invert"></option>
+        </select>
         <button type="button" id="drawer-toggle" class="quiet" aria-controls="drawer" title="Ctrl+Shift+A" data-t="ui.panel"></button>
       </div>
     </header>
@@ -179,6 +184,23 @@
                 </div>
                 <div id="update-status" class="notice-box block-gap-sm">v0.2.0</div>
               </div>
+            </div>
+            <div class="card">
+              <h2 data-t="handover.title"></h2>
+              <p data-t="handover.desc"></p>
+              <label class="field">
+                <span data-t="handover.noteLabel"></span>
+                <textarea id="handover-note" rows="4"></textarea>
+              </label>
+              <label class="check">
+                <input type="checkbox" id="handover-include-keys" />
+                <span data-t="handover.includeKeys"></span>
+              </label>
+              <div class="actions">
+                <button type="button" class="primary" data-action="exportHandover" data-t="btn.exportHandover"></button>
+                <button type="button" data-action="importHandover" data-t="btn.importHandover"></button>
+              </div>
+              <div id="handover-status" class="notice-box" role="status" hidden></div>
             </div>
           </div>
         </section>

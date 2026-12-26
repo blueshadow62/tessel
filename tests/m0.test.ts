@@ -1,6 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { t, setLocale, getLocale, getLocaleDir, getAvailableLocales, registerLocale, formatDate } from "../src/i18n";
 import { compareSemver, isTrustedReleaseUrl, parseSha256Sums } from "../src/updater";
+import { buildHandoverBundle, parseHandoverBundle } from "../src/export/handover";
+import { defaultAiSettings } from "../src/ai/providers";
+import { createSampleProject } from "../src/state";
 
 describe("i18n multi-language support", () => {
   it("loads 18 built-in languages with RTL support for Arabic", () => {
@@ -75,5 +78,61 @@ describe("1-click GitHub Releases updater helpers", () => {
     expect(compareSemver("0.2.0", "0.2.0")).toBe(0);
     expect(isTrustedReleaseUrl("https://github.com/blueshadow62/tessel/releases/download/v0.2.1/Tessel-win_x64.exe")).toBe(true);
     expect(isTrustedReleaseUrl("http://evil.example/Tessel.exe")).toBe(false);
+  });
+});
+
+describe("handover bundle", () => {
+  const input = () => {
+    const aiProviders = defaultAiSettings().providers;
+    aiProviders.claude.apiKey = "sk-secret";
+    return {
+      project: createSampleProject(),
+      handoverNote: "3월 첫 주 보강 확인",
+      preferences: {
+        locale: "en",
+        theme: "dark" as const,
+        updateRepo: "owner/repo",
+        viewMode: "teacher" as const,
+        currentMonday: "2026-03-16",
+        aiProviders,
+      },
+    };
+  };
+
+  it("round-trips project, note, summary and preferences", () => {
+    const src = input();
+    const bundle = buildHandoverBundle(src);
+    const parsed = parseHandoverBundle(`\uFEFF${JSON.stringify(bundle)}`);
+    expect(parsed).toEqual(bundle);
+    expect(parsed.project).toEqual(src.project);
+    expect(parsed.summary).toMatchObject({ classCount: 30, teacherCount: 72, changeCount: 3, unresolvedAbsenceCount: 1 });
+  });
+
+  it("strips API keys by default without touching the live settings", () => {
+    const src = input();
+    expect(JSON.stringify(buildHandoverBundle(src))).not.toMatch(/apiKey|sk-secret/);
+    expect(src.preferences.aiProviders.claude.apiKey).toBe("sk-secret");
+  });
+
+  it("includes API keys only on explicit opt-in", () => {
+    const text = JSON.stringify(buildHandoverBundle({ ...input(), includeApiKeys: true }));
+    expect(parseHandoverBundle(text).preferences.aiProviders.claude.apiKey).toBe("sk-secret");
+  });
+
+  it("rejects invalid input", () => {
+    const good = buildHandoverBundle(input());
+    const bad = [
+      null,
+      good.project,
+      { ...good, format: "other" },
+      { ...good, schemaVersion: 2 },
+      { ...good, project: { ...good.project, lessons: undefined } },
+      { ...good, project: { ...good.project, assignments: [{}] } },
+      { ...good, preferences: { ...good.preferences, theme: "neon" } },
+      { ...good, preferences: { ...good.preferences, currentMonday: "2026-03-17" } },
+    ];
+    for (const text of ["not json", ...bad.map((b) => JSON.stringify(b))]) {
+      expect(() => parseHandoverBundle(text)).toThrow("인수인계 파일");
+    }
   });
 });

@@ -36,6 +36,7 @@ import {
   fillNeisTemplate,
 } from "./export/xlsx";
 import { renderChangedNoticePng } from "./export/png";
+import { buildHandoverBundle, parseHandoverBundle, THEMES, type HandoverBundle, type Theme, type ViewMode } from "./export/handover";
 import { buildAnonymizedContext, maskPromptPII, unmaskTextPII } from "./ai/anonymize";
 import {
   defaultAiSettings,
@@ -57,7 +58,6 @@ import {
 
 type Tab = "setup" | "schedule" | "changes" | "reports" | "settings";
 type Panel = "inspector" | "ai";
-type ViewMode = "class" | "teacher" | "room";
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = (tag: string, text = "", className = ""): HTMLElement => {
@@ -661,6 +661,60 @@ function initLangSelector(): void {
   };
 }
 
+function applyTheme(saved: string | null): void {
+  const theme = THEMES.find((x) => x === saved) ?? "light";
+  document.documentElement.dataset.theme = theme;
+  $<HTMLSelectElement>("theme-select").value = theme;
+  try {
+    localStorage.setItem("tessel.theme", theme);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function initThemeSelector(): void {
+  let saved: string | null = null;
+  try {
+    saved = localStorage.getItem("tessel.theme");
+  } catch {
+    // ignore storage errors
+  }
+  applyTheme(saved);
+  const sel = $<HTMLSelectElement>("theme-select");
+  sel.onchange = () => applyTheme(sel.value);
+}
+
+function showHandoverStatus(msg: string): void {
+  $("handover-status").hidden = false;
+  $("handover-status").textContent = msg;
+}
+
+function restorePreferences(pref: HandoverBundle["preferences"]): void {
+  setLocale(pref.locale);
+  applyTheme(pref.theme);
+  viewMode = pref.viewMode;
+  $<HTMLSelectElement>("view-mode").value = viewMode;
+  currentMonday = pref.currentMonday;
+
+  const providers = Object.values(aiSettings.providers);
+  for (const cfg of providers) {
+    const { mode, apiModel, apiKey } = pref.aiProviders[cfg.id];
+    Object.assign(cfg, { mode, apiModel, apiKey: apiKey ?? cfg.apiKey });
+  }
+
+  // These two can run programs on this PC, so a file from someone else must not change them silently.
+  const commands = providers.filter((cfg) => pref.aiProviders[cfg.id].cliCommand !== cfg.cliCommand);
+  const repoChanged = pref.updateRepo !== getSavedUpdateRepo();
+  const risky = commands.map((cfg) => `${cfg.label}: ${pref.aiProviders[cfg.id].cliCommand}`);
+  if (repoChanged) risky.push(`GitHub: ${pref.updateRepo}`);
+  if (risky.length === 0 || !confirm(`${t("handover.confirmRisky")}\n\n${risky.join("\n")}`)) return;
+  for (const cfg of commands) cfg.cliCommand = pref.aiProviders[cfg.id].cliCommand;
+  if (repoChanged) {
+    setSavedUpdateRepo(pref.updateRepo);
+    $<HTMLInputElement>("update-repo").value = getSavedUpdateRepo();
+  }
+}
+
 function renderI18n(): void {
   document.documentElement.lang = getLocale();
   document.documentElement.dir = getLocaleDir();
@@ -791,6 +845,49 @@ const actions: Record<string, () => Promise<void> | void> = {
     }
     state.replaceProject(parsed);
     say(`열기 완료: ${file.path}`);
+    refreshAll();
+  },
+  exportHandover: async () => {
+    const includeApiKeys = $<HTMLInputElement>("handover-include-keys").checked;
+    const bundle = buildHandoverBundle({
+      project: state.project,
+      handoverNote: $<HTMLTextAreaElement>("handover-note").value.trim(),
+      includeApiKeys,
+      preferences: {
+        locale: getLocale(),
+        theme: document.documentElement.dataset.theme as Theme,
+        updateRepo: getSavedUpdateRepo(),
+        viewMode,
+        currentMonday,
+        aiProviders: aiSettings.providers,
+      },
+    });
+    const path = await saveTextFile(`${state.project.school.name}_인수인계.tessel-handover.json`, JSON.stringify(bundle, null, 2));
+    if (!path) return;
+    const msg = `인수인계 파일 저장 완료 (API 키 ${includeApiKeys ? "포함" : "제외"}): ${path}`;
+    showHandoverStatus(msg);
+    say(msg);
+  },
+  importHandover: async () => {
+    const file = await openTextFile("json");
+    if (!file) return;
+    let bundle: HandoverBundle;
+    try {
+      bundle = parseHandoverBundle(file.content);
+    } catch (err) {
+      showHandoverStatus((err as Error).message);
+      throw err;
+    }
+    state.replaceProject(bundle.project);
+    selectedRowId = null;
+    selectedSlot = null;
+    activeChains = [];
+    restorePreferences(bundle.preferences);
+    renderInspector(); // the drawer stays visible on this tab; drop buttons bound to the old project
+    const s = bundle.summary;
+    const msg = `인수인계 가져오기 완료: ${s.schoolName} · 학급 ${s.classCount} · 교사 ${s.teacherCount} · 수업 ${s.lessonCount} · 변경 ${s.changeCount} · 미보강 결강 ${s.unresolvedAbsenceCount}`;
+    showHandoverStatus(bundle.handoverNote ? `${msg}\n\n${bundle.handoverNote}` : msg);
+    say(bundle.handoverNote ? `${msg} | ${bundle.handoverNote}` : msg);
     refreshAll();
   },
   importXlsx: async () => {
@@ -1002,6 +1099,7 @@ $("drawer-backdrop").addEventListener("click", () => setDrawerOpen(false));
 
 initShell();
 initLangSelector();
+initThemeSelector();
 showPanel("inspector");
 setDrawerOpen(window.innerWidth >= 1024);
 showTab("changes");

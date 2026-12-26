@@ -142,6 +142,11 @@ textarea {
   padding: var(--space-100) var(--space-150);
 }
 
+::placeholder {
+  color: var(--color-text-muted);
+  opacity: 1;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-brand-primary);
   outline-offset: 2px;
@@ -237,7 +242,7 @@ textarea {
   white-space: nowrap;
 }
 
-.lang-select {
+.nav-select {
   max-width: 120px;
 }
 
@@ -583,7 +588,7 @@ main {
 .timetable td.cell-slashed,
 .legend .cell-slashed {
   color: var(--color-text-muted);
-  background: repeating-linear-gradient(-45deg, #f8fafc 0 5px, #dbe1ea 5px 6px);
+  background: repeating-linear-gradient(-45deg, var(--color-slash-bg) 0 5px, var(--color-slash-line) 5px 6px);
 }
 
 .timetable td.cell-slashed b {
@@ -980,6 +985,20 @@ main {
   color: var(--color-text-secondary);
 }
 
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-100);
+  min-height: var(--control-height-default);
+  font-size: var(--font-size-body-sm);
+  accent-color: var(--color-brand-primary);
+}
+
+#handover-status {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .ai-panel {
   gap: var(--space-150);
 }
@@ -1146,6 +1165,7 @@ main {
 /* ==========================================================================
    Print Stylesheet (A4 Landscape 1-Page Timetable)
    ========================================================================== */
+/* Dark themes are scoped to @media screen in tokens.css, so every token here is light. */
 @media print {
   @page {
     size: A4 landscape;

@@ -117,6 +117,9 @@
   --color-danger-bg: #FEF2F2;
   --color-danger-border: #FECACA;
 
+  --color-slash-bg: #F8FAFC;
+  --color-slash-line: #DBE1EA;
+
   /* 7. Elevation (Shadows) & Z-Index Layers */
   --shadow-none: none;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
@@ -136,6 +139,93 @@
   --duration-fast: 120ms;
   --duration-normal: 200ms;
   --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* 9. Themes: screen only, so printing always falls back to the light :root palette */
+@media screen {
+  [data-theme="dark"] {
+    color-scheme: dark;
+    --color-bg-canvas: #0F172A;
+    --color-bg-surface: #1E293B;
+    --color-bg-subtle: #334155;
+    --color-bg-hover: #334155;
+    --color-border-subtle: #334155;
+    --color-border-default: #475569;
+    --color-border-control: #94A3B8;
+    --color-border-strong: #94A3B8;
+    --color-text-primary: #F8FAFC;
+    --color-text-secondary: #CBD5E1;
+    --color-text-muted: #94A3B8;
+    --color-text-inverse: #0F172A;
+    --color-brand-primary: #A5B4FC;
+    --color-brand-hover: #C7D2FE;
+    --color-brand-subtle: #312E81;
+    --color-brand-border: #818CF8;
+    --color-accent-orange: #F37021;
+    --color-accent-orange-fill: #FB923C;
+    --color-accent-orange-hover: #FDBA74;
+    --color-accent-orange-bg: #431407;
+    --color-accent-orange-border: #FB923C;
+    --color-accent-orange-text: #FDBA74;
+    --color-info-text: #7DD3FC;
+    --color-info-bg: #0C4A6E;
+    --color-info-border: #38BDF8;
+    --color-success-text: #86EFAC;
+    --color-success-bg: #14532D;
+    --color-success-border: #4ADE80;
+    --color-warning-text: #FCD34D;
+    --color-warning-bg: #451A03;
+    --color-warning-border: #F59E0B;
+    --color-danger-text: #FCA5A5;
+    --color-danger-bg: #450A0A;
+    --color-danger-border: #F87171;
+    --color-slash-bg: #0F172A;
+    --color-slash-line: #293548;
+  }
+
+  [data-theme="invert"] {
+    color-scheme: dark;
+    --color-bg-canvas: #000000;
+    --color-bg-surface: #000000;
+    --color-bg-subtle: #333333;
+    --color-bg-hover: #262626;
+    --color-border-subtle: #E2E8F0;
+    --color-border-default: #E2E8F0;
+    --color-border-control: #E2E8F0;
+    --color-border-strong: #E2E8F0;
+    --color-text-primary: #FFFFFF;
+    --color-text-secondary: #FFFFFF;
+    --color-text-muted: #E2E8F0;
+    --color-text-inverse: #000000;
+    --color-brand-primary: #FFFFFF;
+    --color-brand-hover: #E2E8F0;
+    --color-brand-subtle: #333333;
+    --color-brand-border: #E2E8F0;
+    --color-accent-orange: #FFFFFF;
+    --color-accent-orange-fill: #FFFFFF;
+    --color-accent-orange-hover: #E2E8F0;
+    --color-accent-orange-bg: #000000;
+    --color-accent-orange-border: #FFFFFF;
+    --color-accent-orange-text: #FFFFFF;
+    --color-info-text: #FFFFFF;
+    --color-info-bg: #000000;
+    --color-info-border: #FFFFFF;
+    --color-success-text: #FFFFFF;
+    --color-success-bg: #333333;
+    --color-success-border: #FFFFFF;
+    --color-warning-text: #FFFFFF;
+    --color-warning-bg: #000000;
+    --color-warning-border: #FFFFFF;
+    --color-danger-text: #FFFFFF;
+    --color-danger-bg: #000000;
+    --color-danger-border: #FFFFFF;
+    --color-slash-bg: #000000;
+    --color-slash-line: #595959;
+
+    /* Shape, not hue, separates states: two bars = paid, one bar = unpaid, ring + fill = swap */
+    --shadow-cell-paid: inset 0 3px 0 #FFFFFF, inset 0 -3px 0 #FFFFFF;
+    --shadow-cell-unpaid: inset 0 -3px 0 #FFFFFF;
+  }
 }
 
 @media (max-width: 1199px) {

@@ -10,11 +10,17 @@ Set-Location $Root
 
 $cleanVer = $Version.TrimStart("v")
 $tag = "v$cleanVer"
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
-# 1. Sync version across package.json, neutralino.config.json, and src/updater.ts
-(Get-Content package.json -Raw) -replace '"version":\s*"[^"]+"', "`"version`": `"$cleanVer`"" | Set-Content package.json -NoNewline -Encoding UTF8
-(Get-Content neutralino.config.json -Raw) -replace '"version":\s*"[^"]+"', "`"version`": `"$cleanVer`"" | Set-Content neutralino.config.json -NoNewline -Encoding UTF8
-(Get-Content src/updater.ts -Raw) -replace 'CURRENT_VERSION = "[^"]+"', "CURRENT_VERSION = `"$cleanVer`"" | Set-Content src/updater.ts -NoNewline -Encoding UTF8
+function Write-Utf8NoBom([string]$relPath, [string]$content) {
+  $full = Join-Path $Root $relPath
+  [System.IO.File]::WriteAllText($full, $content.TrimStart([char]0xFEFF), $utf8NoBom)
+}
+
+# 1. Sync version across package.json, neutralino.config.json, and src/updater.ts (UTF-8 no BOM)
+Write-Utf8NoBom "package.json" ((Get-Content package.json -Raw) -replace '"version":\s*"[^"]+"', "`"version`": `"$cleanVer`"")
+Write-Utf8NoBom "neutralino.config.json" ((Get-Content neutralino.config.json -Raw) -replace '"version":\s*"[^"]+"', "`"version`": `"$cleanVer`"")
+Write-Utf8NoBom "src/updater.ts" ((Get-Content src/updater.ts -Raw) -replace 'CURRENT_VERSION = "[^"]+"', "CURRENT_VERSION = `"$cleanVer`"")
 
 # 2. Typecheck, test, build web + portable EXE
 node node_modules/typescript/bin/tsc --noEmit
@@ -30,10 +36,10 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 $exePath = Join-Path $Root "dist\Tessel\Tessel-win_x64.exe"
 $shaPath = Join-Path $Root "dist\Tessel\SHA256SUMS.txt"
 $hash = (Get-FileHash -Path $exePath -Algorithm SHA256).Hash.ToLower()
-"$hash  Tessel-win_x64.exe" | Set-Content -Path $shaPath -Encoding ASCII
+[System.IO.File]::WriteAllText($shaPath, "$hash  Tessel-win_x64.exe`n", $utf8NoBom)
 
 # 4. Commit, tag, push, and publish GitHub Release
-git add package.json neutralino.config.json src/updater.ts
+git add package.json neutralino.config.json src/updater.ts scripts/release.ps1
 git commit -m "release: $tag"
 git tag $tag
 git push origin HEAD --tags

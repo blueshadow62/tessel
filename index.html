@@ -250,6 +250,11 @@
 
     <footer class="app-footer">
       <span data-t="app.copyright"></span>
+      <button type="button" class="quiet btn-sm" style="margin-left: var(--space-100)" popovertarget="usage">이용 안내</button>
+      <div id="usage" popover aria-label="이용 안내" style="margin: auto; width: min(760px, 92vw); padding: var(--space-150); background: var(--color-bg-surface); border: 1px solid var(--color-border-default); border-radius: var(--radius-card)">
+        <iframe src="usage.html" title="이용 안내" loading="lazy" style="display: block; width: 100%; height: 72vh; border: 0"></iframe>
+        <button type="button" style="display: block; margin: var(--space-150) 0 0 auto" popovertarget="usage" popovertargetaction="hide" autofocus>닫기</button>
+      </div>
     </footer>
   </body>
 </html>

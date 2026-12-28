@@ -1,3 +1,5 @@
+import { LIMITS } from "./limits";
+
 export const CURRENT_VERSION = "0.2.4";
 export const DEFAULT_UPDATE_REPO = "blueshadow62/tessel";
 
@@ -96,7 +98,7 @@ export interface ReleaseEntry {
 }
 
 /** Recent releases, newest first (offline-safe: returns [] on any error). */
-export async function fetchRecentReleases(repoSlug: string, limit = 5): Promise<ReleaseEntry[]> {
+export async function fetchRecentReleases(repoSlug: string, limit: number = LIMITS.releasesShown): Promise<ReleaseEntry[]> {
   if (!repoSlug.includes("/")) return [];
   try {
     const res = await fetch(`https://api.github.com/repos/${repoSlug}/releases?per_page=${limit}`, {

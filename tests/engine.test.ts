@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { LIMITS } from "../src/limits";
 import { AppState, createSampleProject } from "../src/state";
 import { Occupancy } from "../src/engine/occupancy";
 import { validateProject } from "../src/engine/validate";
@@ -144,6 +145,15 @@ describe("Auto-Scheduler (M3) & Importers/Exporters (M1/M5) & AI Privacy (M6)", 
     expect(masked).not.toContain(tc0);
     expect(masked).toContain("T01");
     expect(unmaskTextPII(masked, ctx)).toContain(tc0);
+  });
+
+  it.each([-1, 0, 1])("keeps undo history within its limit (%i from the limit)", (delta) => {
+    const state = new AppState(createSampleProject());
+    const edits = LIMITS.undoHistory + delta;
+    for (let i = 0; i < edits; i++) state.commit("edit", () => {});
+    let undone = 0;
+    while (state.undo() !== null) undone++;
+    expect(undone).toBe(Math.min(edits, LIMITS.undoHistory));
   });
 
   it("compares semver versions cleanly for GitHub updater", () => {

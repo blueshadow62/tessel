@@ -1,3 +1,4 @@
+import { LIMITS } from "./limits";
 import "./tokens.css";
 import "./style.css";
 import type { ID, ISODate, Project } from "./model";
@@ -118,7 +119,7 @@ function renderLiveBar(): void {
   const occ = new Occupancy(p);
   const freeTc = p.teachers.filter((tc) => occ.isTeacherFree(tc.id, slot)).map((tc) => tc.name);
   const freeRm = p.rooms.filter((rm) => occ.isRoomFree(rm.id, slot)).map((rm) => rm.name);
-  const brief = (arr: string[]) => (arr.length <= 3 ? arr.join(", ") || "-" : `${arr.slice(0, 3).join(", ")} 외 ${arr.length - 3}`);
+  const brief = (arr: string[]) => (arr.length <= LIMITS.briefNames ? arr.join(", ") || "-" : `${arr.slice(0, LIMITS.briefNames).join(", ")} 외 ${arr.length - LIMITS.briefNames}`);
   $("live-teachers").textContent = t("status.freeTeachers", { list: brief(freeTc) });
   $("live-rooms").textContent = t("status.freeRooms", { list: brief(freeRm) });
 }
@@ -456,7 +457,7 @@ function renderInspector(): void {
     nodes.push(actBox);
 
     // Equity-sorted substitute recommendations
-    const subs = recommendSubstitutes(p, date, period, assign.parts[0]?.subject).slice(0, 6);
+    const subs = recommendSubstitutes(p, date, period, assign.parts[0]?.subject).slice(0, LIMITS.substitutesShown);
     nodes.push(el("h3", t("inspect.subTitle")));
     const ul = el("ul", "", "sub-list");
     for (const s of subs) {
@@ -498,7 +499,7 @@ function renderInspector(): void {
   if (activeChains.length > 0) {
     nodes.push(el("h3", t("inspect.swapTitle", { n: activeChains.length })));
     const ul = el("ul", "", "swaps");
-    for (const ch of activeChains.slice(0, 12)) {
+    for (const ch of activeChains.slice(0, LIMITS.swapChainsShown)) {
       const btn = el("button") as HTMLButtonElement;
       btn.type = "button";
       btn.append(
@@ -549,7 +550,7 @@ function renderSetupAndReports(): void {
     const freeSlots = occ.findCommonFreeSlots([...selectedMeetingTeachers]);
     resBox.textContent =
       freeSlots.length > 0
-        ? t("setup.meetingFound", { n: freeSlots.length, slots: freeSlots.slice(0, 10).map(slotLabel).join(", ") })
+        ? t("setup.meetingFound", { n: freeSlots.length, slots: freeSlots.slice(0, LIMITS.meetingSlotsShown).map(slotLabel).join(", ") })
         : t("setup.meetingNone");
   }
 
@@ -567,7 +568,7 @@ function renderSetupAndReports(): void {
   const hdr = tbl.createTHead().insertRow();
   ["교사", "기본시수", "유급보강", "무급보강", "결강"].forEach((h, idx) => hdr.append(el("th", h, idx > 0 ? "num" : "")));
   const tb = tbl.createTBody();
-  for (const st of [...stats.byTeacher.values()].sort((a, b) => b.paidMakeups + b.unpaidMakeups - (a.paidMakeups + a.unpaidMakeups)).slice(0, 25)) {
+  for (const st of [...stats.byTeacher.values()].sort((a, b) => b.paidMakeups + b.unpaidMakeups - (a.paidMakeups + a.unpaidMakeups)).slice(0, LIMITS.teacherStatsShown)) {
     const tr = tb.insertRow();
     [st.name, String(st.baseWeeklyHours), String(st.paidMakeups), String(st.unpaidMakeups), String(st.cancellations)].forEach((v, idx) =>
       tr.append(el("td", v, idx > 0 ? "num" : "")),
@@ -578,7 +579,7 @@ function renderSetupAndReports(): void {
   // Recent change log with 1-click notice copy & reverse
   const logBox = $("change-log-list");
   logBox.replaceChildren();
-  for (const ch of [...p.changes].reverse().slice(0, 15)) {
+  for (const ch of [...p.changes].reverse().slice(0, LIMITS.recentChangesShown)) {
     const row = el("div", "", "notice-box log-row");
     const text = formatChangeNotice(p, ch, getLocale());
     row.append(el("span", text));

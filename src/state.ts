@@ -1,3 +1,4 @@
+import { LIMITS } from "./limits";
 import type { Assignment, Change, ID, Lesson, Project, Slot } from "./model";
 import type { SwapStep } from "./engine/swap";
 
@@ -26,7 +27,6 @@ export class AppState {
   dirty = false;
   private undoStack: CommandEntry[] = [];
   private redoStack: CommandEntry[] = [];
-  private readonly maxHistory = 60;
 
   constructor(initial: Project) {
     this.project = initial;
@@ -48,7 +48,7 @@ export class AppState {
     this.project = after;
     this.dirty = true;
     this.undoStack.push({ id: `cmd_${Date.now()}_${after.revision}`, label, before, after });
-    if (this.undoStack.length > this.maxHistory) this.undoStack.shift();
+    if (this.undoStack.length > LIMITS.undoHistory) this.undoStack.shift();
     this.redoStack.length = 0;
   }
 

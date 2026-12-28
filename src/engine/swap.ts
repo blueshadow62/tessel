@@ -1,3 +1,4 @@
+import { LIMITS } from "../limits";
 import type { ID, Lesson, Project, Slot } from "../model";
 import { Occupancy } from "./occupancy";
 
@@ -63,7 +64,7 @@ export function findSwapChains(
   project: Project,
   lessonId: ID,
   maxDepth = 5,
-  maxResults = 35,
+  maxResults: number = LIMITS.swapResults,
 ): SwapChain[] {
   const occ = new Occupancy(project);
   const lessons = new Map(project.lessons.map((l) => [l.id, l]));
@@ -86,7 +87,6 @@ export function findSwapChains(
   // 2) BFS for 3..maxDepth cyclic chains (A -> slotB, B -> slotC, ..., Z -> slotA)
   // Restricted to single-blocker transitions for crisp teacher-friendly swaps.
   const startSlot = startLesson.slot;
-  const maxNodes = 400;
   let explored = 0;
 
   interface Node {
@@ -112,7 +112,7 @@ export function findSwapChains(
   }
   occ.occupyLesson(startLesson.id, startSlot, startLesson.duration);
 
-  while (queue.length > 0 && explored < maxNodes && results.size < maxResults) {
+  while (queue.length > 0 && explored < LIMITS.swapSearchNodes && results.size < maxResults) {
     const node = queue.shift()!;
     explored++;
     if (results.has(node.firstTargetSlot)) continue;

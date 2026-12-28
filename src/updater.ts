@@ -1,6 +1,6 @@
 import { LIMITS } from "./limits";
 
-export const CURRENT_VERSION = "0.2.5";
+export const CURRENT_VERSION = "0.2.6";
 export const DEFAULT_UPDATE_REPO = "blueshadow62/tessel";
 
 export interface UpdateInfo {

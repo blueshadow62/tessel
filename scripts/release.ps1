@@ -18,9 +18,9 @@ function Write-Utf8NoBom([string]$relPath, [string]$content) {
 }
 
 # 1. Sync version across package.json, neutralino.config.json, and src/updater.ts (UTF-8 no BOM)
-Write-Utf8NoBom "package.json" ((Get-Content package.json -Raw) -replace '"version":\s*"[^"]+"', "`"version`": `"$cleanVer`"")
-Write-Utf8NoBom "neutralino.config.json" ((Get-Content neutralino.config.json -Raw) -replace '"version":\s*"[^"]+"', "`"version`": `"$cleanVer`"")
-Write-Utf8NoBom "src/updater.ts" ((Get-Content src/updater.ts -Raw) -replace 'CURRENT_VERSION = "[^"]+"', "CURRENT_VERSION = `"$cleanVer`"")
+Write-Utf8NoBom "package.json" ((Get-Content package.json -Raw -Encoding utf8) -replace '"version":\s*"[^"]+"', "`"version`": `"$cleanVer`"")
+Write-Utf8NoBom "neutralino.config.json" ((Get-Content neutralino.config.json -Raw -Encoding utf8) -replace '"version":\s*"[^"]+"', "`"version`": `"$cleanVer`"")
+Write-Utf8NoBom "src/updater.ts" ((Get-Content src/updater.ts -Raw -Encoding utf8) -replace 'CURRENT_VERSION = "[^"]+"', "CURRENT_VERSION = `"$cleanVer`"")
 
 # 2. Typecheck, test, build web + portable EXE
 node node_modules/typescript/bin/tsc --noEmit

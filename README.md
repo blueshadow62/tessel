@@ -21,3 +21,9 @@ pnpm build
 ```powershell
 .\scripts\release.ps1 0.2.1 "변경 내역 요약"
 ```
+
+## 이용 안내
+- 앱 사용, 링크 공유, 출처를 밝힌 화면 캡처는 자유입니다.
+- 고쳐 쓰기, 소스코드 재사용, 수정본 재배포는 먼저 허락을 받아 주세요. 상업적 이용과 AI 학습·복제 이용은 허용하지 않습니다.
+- 허락 문의: [GitHub Issues](https://github.com/blueshadow62/tessel/issues) · 출처 표시: `차곡 (Tessel) · blueshadow62`
+- 전체 안내: 앱 맨 아래 '이용 안내' 단추 또는 [`public/usage.html`](public/usage.html)

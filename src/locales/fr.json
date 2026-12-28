@@ -123,5 +123,8 @@
   "day.2": "Mer",
   "day.3": "Jeu",
   "day.4": "Ven",
-  "day.5": "Sam"
+  "day.5": "Sam",
+  "btn.installGuide": "Lien installation CLI",
+  "btn.loginGuide": "Lien connexion CLI",
+  "app.copyright": "© 2026 Tessel. All rights reserved."
 }

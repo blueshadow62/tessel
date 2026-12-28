@@ -123,5 +123,8 @@
   "day.2": "週三",
   "day.3": "週四",
   "day.4": "週五",
-  "day.5": "週六"
+  "day.5": "週六",
+  "btn.installGuide": "CLI 安裝連結",
+  "btn.loginGuide": "CLI 登入連結",
+  "app.copyright": "© 2026 Tessel. All rights reserved."
 }

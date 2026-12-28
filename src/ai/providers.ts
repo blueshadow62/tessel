@@ -10,6 +10,8 @@ export interface AiProviderConfig {
   cliCommand: string;
   installCommand: string;
   loginCommand: string;
+  installUrl: string;
+  loginUrl: string;
   apiKey: string;
   apiModel: string;
 }
@@ -35,6 +37,8 @@ export function defaultAiSettings(): AiSettings {
         cliCommand: "claude -p --output-format text",
         installCommand: "npm install -g @anthropic-ai/claude-code",
         loginCommand: "claude auth login",
+        installUrl: "https://docs.anthropic.com/en/docs/claude-code/getting-started",
+        loginUrl: "https://docs.anthropic.com/en/docs/claude-code/setup",
         apiKey: "",
         apiModel: "claude-sonnet-4-5",
       },
@@ -45,16 +49,20 @@ export function defaultAiSettings(): AiSettings {
         cliCommand: "codex exec -",
         installCommand: "npm install -g @openai/codex",
         loginCommand: "codex login",
+        installUrl: "https://github.com/openai/codex",
+        loginUrl: "https://developers.openai.com/codex/cli",
         apiKey: "",
         apiModel: "gpt-4.1-mini",
       },
       gemini: {
         id: "gemini",
-        label: "Gemini / Antigravity",
+        label: "Antigravity CLI (agy)",
         mode: "cli",
-        cliCommand: "gemini -p",
-        installCommand: "npm install -g @google/gemini-cli",
-        loginCommand: "gemini",
+        cliCommand: "agy -p --output-format text",
+        installCommand: "winget install Google.AntigravityCLI",
+        loginCommand: "agy login",
+        installUrl: "https://antigravity.google/docs/getting-started",
+        loginUrl: "https://antigravity.google/docs/cli/reference",
         apiKey: "",
         apiModel: "gemini-2.5-flash",
       },
@@ -84,7 +92,10 @@ export function loadAiSettings(): AiSettings {
     for (const cfg of Object.values(settings.providers)) {
       const s = saved.providers?.find((x: AiProviderConfig) => x.id === cfg.id);
       if (s?.mode === "cli" || s?.mode === "api") cfg.mode = s.mode;
-      if (typeof s?.cliCommand === "string" && s.cliCommand.trim()) cfg.cliCommand = s.cliCommand;
+      if (typeof s?.cliCommand === "string" && s.cliCommand.trim()) {
+        // Migrate deprecated gemini CLI command to Antigravity CLI (agy)
+        cfg.cliCommand = cfg.id === "gemini" && s.cliCommand.trim() === "gemini -p" ? "agy -p --output-format text" : s.cliCommand;
+      }
       if (typeof s?.apiModel === "string" && s.apiModel.trim()) cfg.apiModel = s.apiModel;
     }
   } catch {

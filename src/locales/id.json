@@ -123,5 +123,8 @@
   "day.2": "Rab",
   "day.3": "Kam",
   "day.4": "Jum",
-  "day.5": "Sab"
+  "day.5": "Sab",
+  "btn.installGuide": "Tautan Instalasi CLI",
+  "btn.loginGuide": "Tautan Login CLI",
+  "app.copyright": "© 2026 Tessel. All rights reserved."
 }

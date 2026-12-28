@@ -123,5 +123,8 @@
   "day.2": "水",
   "day.3": "木",
   "day.4": "金",
-  "day.5": "土"
+  "day.5": "土",
+  "btn.installGuide": "CLIインストールリンク",
+  "btn.loginGuide": "CLIログインリンク",
+  "app.copyright": "© 2026 Tessel. All rights reserved."
 }

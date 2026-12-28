@@ -1221,6 +1221,44 @@ main {
 }
 
 /* ==========================================================================
+   AI Guide Links & Copyright Footer
+   ========================================================================== */
+.ai-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-100);
+  padding-top: var(--space-050);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+button.link-btn {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-brand-primary);
+  text-decoration: underline;
+  padding: var(--space-025) var(--space-075);
+  font-size: var(--font-size-caption);
+}
+
+button.link-btn:hover {
+  background: var(--color-brand-subtle);
+  border-color: var(--color-brand-border);
+}
+
+.app-footer {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-050) var(--space-200);
+  background: var(--color-bg-surface);
+  border-top: 1px solid var(--color-border-subtle);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-caption);
+}
+
+/* ==========================================================================
    Print Stylesheet (A4 Landscape 1-Page Timetable)
    ========================================================================== */
 /* Dark themes are scoped to @media screen in tokens.css, so every token here is light. */
@@ -1257,6 +1295,7 @@ main {
   .nav,
   .live,
   .update-banner,
+  .app-footer,
   .legend,
   .actions,
   .segmented,

@@ -123,5 +123,8 @@
   "day.2": "พ.",
   "day.3": "พฤ.",
   "day.4": "ศ.",
-  "day.5": "ส."
+  "day.5": "ส.",
+  "btn.installGuide": "ลิงก์ติดตั้ง CLI",
+  "btn.loginGuide": "ลิงก์เข้าสู่ระบบ CLI",
+  "app.copyright": "© 2026 Tessel. All rights reserved."
 }

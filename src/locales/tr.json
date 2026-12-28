@@ -123,5 +123,8 @@
   "day.2": "Çar",
   "day.3": "Per",
   "day.4": "Cum",
-  "day.5": "Cmt"
+  "day.5": "Cmt",
+  "btn.installGuide": "CLI Kurulum Bağlantısı",
+  "btn.loginGuide": "CLI Giriş Bağlantısı",
+  "app.copyright": "© 2026 Tessel. All rights reserved."
 }

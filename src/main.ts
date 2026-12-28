@@ -731,7 +731,17 @@ function renderSettings(): void {
       }
     };
     btns.append(bDetect, bInstall, bLogin, bTest);
-    card.append(statusLine, modeSel, cmdInput, keyInput, btns);
+
+    const links = el("div", "", "ai-links");
+    const lInstall = el("button", `${t("btn.installGuide")} ↗`, "link-btn") as HTMLButtonElement;
+    lInstall.type = "button";
+    lInstall.onclick = () => void openExternalUrl(cfg.installUrl);
+    const lLogin = el("button", `${t("btn.loginGuide")} ↗`, "link-btn") as HTMLButtonElement;
+    lLogin.type = "button";
+    lLogin.onclick = () => void openExternalUrl(cfg.loginUrl);
+    links.append(lInstall, lLogin);
+
+    card.append(statusLine, modeSel, cmdInput, keyInput, btns, links);
     container.append(card);
   }
 }

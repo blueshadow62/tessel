@@ -123,5 +123,8 @@
   "day.2": "Wed",
   "day.3": "Thu",
   "day.4": "Fri",
-  "day.5": "Sat"
+  "day.5": "Sat",
+  "btn.installGuide": "CLI Install Link",
+  "btn.loginGuide": "CLI Login Link",
+  "app.copyright": "© 2026 Tessel (Chagok). All rights reserved."
 }

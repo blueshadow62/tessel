@@ -123,5 +123,8 @@
   "day.2": "Mi",
   "day.3": "Do",
   "day.4": "Fr",
-  "day.5": "Sa"
+  "day.5": "Sa",
+  "btn.installGuide": "CLI-Installationslink",
+  "btn.loginGuide": "CLI-Login-Link",
+  "app.copyright": "© 2026 Tessel. All rights reserved."
 }

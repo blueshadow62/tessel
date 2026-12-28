@@ -123,5 +123,8 @@
   "day.2": "Śr",
   "day.3": "Cz",
   "day.4": "Pt",
-  "day.5": "Sb"
+  "day.5": "Sb",
+  "btn.installGuide": "Link instalacji CLI",
+  "btn.loginGuide": "Link logowania CLI",
+  "app.copyright": "© 2026 Tessel. All rights reserved."
 }

@@ -123,5 +123,8 @@
   "day.2": "T4",
   "day.3": "T5",
   "day.4": "T6",
-  "day.5": "T7"
+  "day.5": "T7",
+  "btn.installGuide": "Liên kết cài đặt CLI",
+  "btn.loginGuide": "Liên kết đăng nhập CLI",
+  "app.copyright": "© 2026 Tessel. All rights reserved."
 }

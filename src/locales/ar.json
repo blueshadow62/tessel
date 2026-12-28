@@ -123,5 +123,8 @@
   "day.2": "أرب",
   "day.3": "خمي",
   "day.4": "جمع",
-  "day.5": "سبت"
+  "day.5": "سبت",
+  "btn.installGuide": "رابط تثبيت CLI",
+  "btn.loginGuide": "رابط تسجيل دخول CLI",
+  "app.copyright": "© 2026 Tessel. All rights reserved."
 }

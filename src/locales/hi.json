@@ -123,5 +123,8 @@
   "day.2": "बुध",
   "day.3": "गुरु",
   "day.4": "शुक्र",
-  "day.5": "शनि"
+  "day.5": "शनि",
+  "btn.installGuide": "CLI इंस्टॉल लिंक",
+  "btn.loginGuide": "CLI लॉगिन लिंक",
+  "app.copyright": "© 2026 Tessel. All rights reserved."
 }

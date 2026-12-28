@@ -123,5 +123,8 @@
   "day.2": "수",
   "day.3": "목",
   "day.4": "금",
-  "day.5": "토"
+  "day.5": "토",
+  "btn.installGuide": "CLI 설치 링크",
+  "btn.loginGuide": "CLI 로그인 링크",
+  "app.copyright": "© 2026 차곡 · Tessel. All rights reserved."
 }

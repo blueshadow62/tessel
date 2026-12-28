@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
   "applicationId": "app.tessel.timetable",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "defaultMode": "window",
   "port": 0,
   "documentRoot": "/resources/",
@@ -32,7 +32,7 @@
   ],
   "modes": {
     "window": {
-      "title": "嶺뚢뼰紐??鸚?Tessel",
+      "title": "?轅붽틓?蹂잛젂?ⓦ끉異????Tessel",
       "width": 1360,
       "height": 860,
       "minWidth": 960,

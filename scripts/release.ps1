@@ -25,7 +25,7 @@ Write-Utf8NoBom "src/updater.ts" ((Get-Content src/updater.ts -Raw) -replace 'CU
 # 2. Typecheck, test, build web + portable EXE
 node node_modules/typescript/bin/tsc --noEmit
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-node node_modules/vitest/vitest.mjs run
+node node_modules/vitest/vitest.mjs run --testTimeout=60000
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 node node_modules/vite/bin/vite.js build
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

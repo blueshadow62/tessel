@@ -27,3 +27,4 @@ pnpm build
 - 고쳐 쓰기, 소스코드 재사용, 수정본 재배포는 먼저 허락을 받아 주세요. 상업적 이용과 AI 학습·복제 이용은 허용하지 않습니다.
 - 허락 문의: [GitHub Issues](https://github.com/blueshadow62/tessel/issues) · 출처 표시: `차곡 (Tessel) · blueshadow62`
 - 전체 안내: 앱 맨 아래 '이용 안내' 단추 또는 [`public/usage.html`](public/usage.html)
+- 개인정보: [개인정보처리방침](PRIVACY.md)

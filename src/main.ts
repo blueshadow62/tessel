@@ -87,7 +87,7 @@ let activeChains: SwapChain[] = [];
 let statusMsg = "";
 let pendingUpdate: UpdateInfo | null = null;
 let updateCheckedAt: Date | null = null;
-let releases: ReleaseEntry[] | null = null; // null = loading
+let releases: ReleaseEntry[] | "loading" | "failed" = "loading";
 const selectedMeetingTeachers = new Set<ID>();
 
 function say(msg: string): void {
@@ -636,8 +636,9 @@ function renderUpdateInfo(): void {
   $("update-facts").replaceChildren(...fact(t("update.current"), `v${CURRENT_VERSION}`), ...fact(t("update.lastChecked"), checked));
 
   const history = $("update-history");
-  if (!releases?.length) {
-    history.replaceChildren(el("p", t(releases ? "update.historyEmpty" : "update.loading")));
+  if (typeof releases === "string" || releases.length === 0) {
+    const key = releases === "loading" ? "update.loading" : releases === "failed" ? "update.historyError" : "update.historyEmpty";
+    history.replaceChildren(el("p", t(key)));
     return;
   }
   history.replaceChildren(
@@ -657,11 +658,11 @@ function renderUpdateInfo(): void {
 
 async function loadReleaseHistory(): Promise<void> {
   const repo = getSavedUpdateRepo();
-  releases = null;
+  releases = "loading";
   renderUpdateInfo();
   const list = await fetchRecentReleases(repo);
   if (repo !== getSavedUpdateRepo()) return; // a newer request for another repo is running
-  releases = list;
+  releases = list ?? "failed";
   renderUpdateInfo();
 }
 
@@ -848,7 +849,7 @@ function showTab(next: Tab): void {
   $("btn-precheck").hidden = tab !== "schedule";
   $("btn-autosched").hidden = tab !== "schedule";
   refreshAll();
-  if (tab === "settings" && !releases?.length) void loadReleaseHistory();
+  if (tab === "settings" && (typeof releases === "string" || releases.length === 0)) void loadReleaseHistory();
 }
 
 function showPanel(next: Panel): void {

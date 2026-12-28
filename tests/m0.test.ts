@@ -93,7 +93,7 @@ describe("1-click GitHub Releases updater helpers", () => {
 });
 
 describe("release history", () => {
-  it("parses recent releases and returns [] on any failure", async () => {
+  it("parses recent releases and returns null only when loading fails", async () => {
     const body = [
       { tag_name: "v0.2.1", name: "Theme update", published_at: "2026-12-20T01:00:00Z", body: " notes ", html_url: "https://github.com/o/r/releases/tag/v0.2.1" },
       { tag_name: "v0.2.0", name: null, published_at: null, body: null, html_url: "https://github.com/o/r/releases/tag/v0.2.0" },
@@ -106,10 +106,14 @@ describe("release history", () => {
     ]);
     expect(fetchMock.mock.calls[0]![0]).toBe("https://api.github.com/repos/o/r/releases?per_page=5");
 
+    fetchMock.mockResolvedValue(new Response("[]"));
+    expect(await fetchRecentReleases("o/r")).toEqual([]);
+
     fetchMock.mockResolvedValue(new Response("{}", { status: 404 }));
-    expect(await fetchRecentReleases("o/r")).toEqual([]);
+    expect(await fetchRecentReleases("o/r")).toBeNull();
     fetchMock.mockRejectedValue(new TypeError("offline"));
-    expect(await fetchRecentReleases("o/r")).toEqual([]);
+    expect(await fetchRecentReleases("o/r")).toBeNull();
+    expect(await fetchRecentReleases("no-slash")).toBeNull();
   });
 });
 

@@ -97,14 +97,14 @@ export interface ReleaseEntry {
   url: string;
 }
 
-/** Recent releases, newest first (offline-safe: returns [] on any error). */
-export async function fetchRecentReleases(repoSlug: string, limit: number = LIMITS.releasesShown): Promise<ReleaseEntry[]> {
-  if (!repoSlug.includes("/")) return [];
+/** Recent releases, newest first (null = could not load, [] = the repository has none). */
+export async function fetchRecentReleases(repoSlug: string, limit: number = LIMITS.releasesShown): Promise<ReleaseEntry[] | null> {
+  if (!repoSlug.includes("/")) return null;
   try {
     const res = await fetch(`https://api.github.com/repos/${repoSlug}/releases?per_page=${limit}`, {
       headers: { Accept: "application/vnd.github+json" },
     });
-    if (!res.ok) return [];
+    if (!res.ok) return null;
     const data = (await res.json()) as {
       tag_name: string;
       name?: string | null;
@@ -120,7 +120,7 @@ export async function fetchRecentReleases(repoSlug: string, limit: number = LIMI
       url: r.html_url,
     }));
   } catch {
-    return [];
+    return null;
   }
 }
 

@@ -147,6 +147,21 @@ describe("Auto-Scheduler (M3) & Importers/Exporters (M1/M5) & AI Privacy (M6)", 
     expect(unmaskTextPII(masked, ctx)).toContain(tc0);
   });
 
+  // 80 was the old cut-off; codes grow from two to three digits at 100.
+  it.each([79, 80, 81, 99, 100, 101])("sends all %i teachers to the AI as codes only", (n) => {
+    const proj = createSampleProject();
+    proj.teachers = Array.from({ length: n }, (_, i) => ({ id: i + 1, name: `김교사${String(i + 1).padStart(3, "0")}`, blocked: [] }));
+    const ctx = buildAnonymizedContext(proj);
+    const sent = JSON.parse(ctx.summary) as { teachers: { id: number; code: string }[] };
+    expect(sent.teachers.map((tc) => tc.id)).toEqual(proj.teachers.map((tc) => tc.id));
+    expect(new Set(sent.teachers.map((tc) => tc.code)).size).toBe(n);
+
+    const names = proj.teachers.map((tc) => tc.name).join(", ");
+    const masked = maskPromptPII(names, ctx);
+    expect(ctx.summary + masked).not.toContain("김교사");
+    expect(unmaskTextPII(masked, ctx)).toBe(names);
+  });
+
   it.each([-1, 0, 1])("keeps undo history within its limit (%i from the limit)", (delta) => {
     const state = new AppState(createSampleProject());
     const edits = LIMITS.undoHistory + delta;

@@ -532,7 +532,7 @@ function renderSetupAndReports(): void {
   // Meeting intersection teacher chips
   const chips = $("meeting-teachers");
   chips.replaceChildren();
-  for (const tc of p.teachers.slice(0, 24)) {
+  for (const tc of p.teachers) {
     const b = el("button", tc.name, selectedMeetingTeachers.has(tc.id) ? "chip on" : "chip") as HTMLButtonElement;
     b.type = "button";
     b.onclick = () => {

@@ -26,7 +26,7 @@ export function buildAnonymizedContext(project: Project): AnonymizedContext {
     classCount: project.classes.length,
     subjects: project.subjects.map((s) => ({ id: s.id, short: s.short })),
     rooms: project.rooms.map((r) => ({ id: r.id, name: r.name })),
-    teachers: project.teachers.slice(0, 80).map((tc) => ({
+    teachers: project.teachers.map((tc) => ({
       id: tc.id,
       code: nameToId.get(tc.name),
       blocked: tc.blocked,
@@ -45,9 +45,6 @@ export function maskPromptPII(prompt: string, ctx: AnonymizedContext): string {
 }
 
 export function unmaskTextPII(text: string, ctx: AnonymizedContext): string {
-  let out = text;
-  for (const [code, name] of ctx.idToName.entries()) {
-    out = out.split(code).join(name);
-  }
-  return out;
+  // Match whole codes: replacing T10 first would corrupt T100.
+  return text.replace(/T\d+/g, (code) => ctx.idToName.get(code) ?? code);
 }
